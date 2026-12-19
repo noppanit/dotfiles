@@ -1,6 +1,7 @@
 {
   "packages": [
-    "npm:@cad0p/pi-fallback-provider"
+    "npm:@cad0p/pi-fallback-provider",
+    "git:github.com/DietrichGebert/ponytail"
   ],
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-5.6-sol",
