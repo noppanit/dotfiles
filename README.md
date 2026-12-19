@@ -13,8 +13,8 @@ Running the switch builds:
 - Homebrew apps: this machine's existing formulae (unchanged), plus WezTerm, herdr, and the Pi coding
   agent
 - Nix user packages (ripgrep, fd, fzf, jq, lazygit, Neovim, Hack Nerd Font)
-- Pi coding agent model setup: OpenAI Codex, Claude Opus, and Grok wired up for quick manual
-  switching (see [Pi coding agent](#pi-coding-agent) below)
+- Pi coding agent setup: Ponytail's coding workflow plus OpenAI Codex, Claude Opus, and Grok wired
+  up for quick manual switching (see [Pi coding agent](#pi-coding-agent) below)
 - Shell (zsh + oh-my-zsh, `robbyrussell` theme, `git` plugin, existing aliases)
 - Editor (fresh Neovim config: lazy.nvim, treesitter, telescope, neo-tree, gitsigns, tokyonight)
 - Terminal (WezTerm config, tokyonight color scheme, dimmed unfocused panes)
@@ -142,8 +142,11 @@ than set up a fresh opinionated one:
 above are - edit it here, `./rebuild.sh` isn't needed for changes to take effect (Pi reads it fresh each
 launch). It configures model selection and automatic fallback:
 
-- `packages` installs [`@cad0p/pi-fallback-provider`](https://github.com/cad0p/pi-fallback-provider), a
-  third-party Pi extension: when the agent ends a turn with an error (quota, rate limit, etc.) and stays
+- `packages` installs [Ponytail](https://github.com/DietrichGebert/ponytail) globally from its GitHub
+  repository, making its coding workflow and commands available in every Pi session. Pi clones it on
+  the next launch and keeps it managed as a Git package.
+- `packages` also installs [`@cad0p/pi-fallback-provider`](https://github.com/cad0p/pi-fallback-provider),
+  a third-party Pi extension: when the agent ends a turn with an error (quota, rate limit, etc.) and stays
   quiet for 20s - long enough for Pi's own same-provider retry to give up first - it automatically cycles
   to the next model in `enabledModels` and sends `continue` so the agent picks up where it left off. No
   extra config needed; it walks the `enabledModels` list below in order. Manual commands: `/cycle-model`
@@ -170,8 +173,9 @@ tool is likewise left for you to add.
 **One-time manual setup**, after `./rebuild.sh` applies the settings file (OAuth logins can't be
 scripted, so this part isn't automatic):
 
-1. Launch `pi`. It should install `@cad0p/pi-fallback-provider` on first run since it's now declared in
-   settings; `pi list` confirms, `pi install npm:@cad0p/pi-fallback-provider` forces it if not.
+1. Launch `pi`. It should install Ponytail and `@cad0p/pi-fallback-provider` on first run since they are
+   declared in settings; `pi list` confirms. If needed, force Ponytail's install with
+   `pi install git:github.com/DietrichGebert/ponytail`.
 2. `/login` → **ChatGPT Plus/Pro (Codex)** → sign in. This is the default build model.
 3. `/login` → **Claude Pro/Max** → sign in. Pi supports Anthropic subscription auth directly (billed as
    extra usage past your plan's included limits) - no separate Anthropic API key needed.
