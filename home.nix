@@ -74,4 +74,10 @@ in
   home.activation.installColabCli = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     run /opt/homebrew/bin/uv tool install --upgrade google-colab-cli
   '';
+
+  # Install Ponytail skills globally for all supported harnesses via skills.sh
+  # shortcut: network install on every switch, when to upgrade: make it idempotent or run once
+  home.activation.installPonytailSkills = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run npx skills add DietrichGebert/ponytail -a claude-code codex cursor windsurf pi -g -y || true
+  '';
 }
