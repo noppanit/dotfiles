@@ -94,6 +94,8 @@ package you want to keep is actually listed there.
 - `home.nix` - user-level config: shell, packages, and the symlinks described below.
 - `rebuild.sh` - re-applies the config after the first switch. Run this every time you make a change.
 - `home/` - the actual config files that get symlinked into place.
+- `AGENTS.md` - rules for coding agents working in this repo: check for secrets, then PR and merge.
+  `CLAUDE.md` imports it.
 
 ## How the symlinks work
 
