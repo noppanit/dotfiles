@@ -10,7 +10,14 @@
     "claude-sonnet-*",
     "claude-opus-*",
     "claude-fable-*",
-    "grok-*"
+    "grok-*",
+    "openrouter/~anthropic/claude-sonnet-latest",
+    "openrouter/~anthropic/claude-opus-latest",
+    "openrouter/~anthropic/claude-fable-latest",
+    "openrouter/~openai/gpt-*-latest",
+    "openrouter/~x-ai/grok-latest",
+    "openrouter/meta/*",
+    "openrouter/meta-llama/*"
   ],
   "retry": {
     "enabled": true,
@@ -21,6 +28,9 @@
   "warnings": {
     "anthropicExtraUsage": true
   },
-  "lastChangelogVersion": "0.85.1",
-  "theme": "dark"
+  "lastChangelogVersion": "1.10.0",
+  "theme": "dark",
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:@cad0p/pi-fallback-provider\",\"scope\":\"user\"}": "0.2.0"
+  }
 }
