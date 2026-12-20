@@ -1,3 +1,4 @@
+onboarding = false
 # herdr config, https://herdr.dev
 # Prefix matches this machine's tmux prefix (see ../../.tmux.conf) for consistent muscle memory.
 
