@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Block commits that contain secrets. This repo is public.
+# Enabled by bootstrap.sh and rebuild.sh: git config core.hooksPath .githooks
+set -euo pipefail
+
+if command -v gitleaks >/dev/null 2>&1; then
+  scanner=(gitleaks)
+elif command -v nix >/dev/null 2>&1; then
+  scanner=(nix run nixpkgs#gitleaks --)
+else
+  echo "pre-commit: neither gitleaks nor nix is available, so nothing was scanned. Commit blocked." >&2
+  exit 1
+fi
+
+# Ignore global git config and force colour off: with color.diff=always, gitleaks reads nothing and passes.
+if ! out="$(GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 \
+  GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=color.diff GIT_CONFIG_VALUE_0=never \
+  "${scanner[@]}" git --staged --redact --no-banner --no-color --verbose . 2>&1)"; then
+  printf '%s\n' "$out" >&2
+  echo "pre-commit: possible secret, or the scan failed. Commit blocked." >&2
+  exit 1
+fi
+
+added="$(git -c color.diff=never diff --cached --numstat --no-ext-diff | awk '{ n += $1 } END { print n + 0 }')"
+if [ "$added" -gt 0 ] && grep -q 'scanned ~0 bytes' <<<"$out"; then
+  printf '%s\n' "$out" >&2
+  echo "pre-commit: the scanner read none of the staged lines. Commit blocked." >&2
+  exit 1
+fi
