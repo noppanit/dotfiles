@@ -11,11 +11,6 @@
     "claude-opus-*",
     "claude-fable-*",
     "grok-*",
-    "openrouter/~anthropic/claude-sonnet-latest",
-    "openrouter/~anthropic/claude-opus-latest",
-    "openrouter/~anthropic/claude-fable-latest",
-    "openrouter/~openai/gpt-*-latest",
-    "openrouter/~x-ai/grok-latest",
     "openrouter/meta/*",
     "openrouter/meta-llama/*"
   ],
