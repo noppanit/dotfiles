@@ -10,15 +10,14 @@ Modeled on [kunchenguid/dotfiles](https://github.com/kunchenguid/dotfiles); see
 
 Running the switch builds:
 
-- Homebrew apps: this machine's existing formulae (unchanged), plus WezTerm, herdr, and the Pi coding
-  agent
+- Homebrew apps: this machine's formulae, plus WezTerm, herdr, and the Pi coding agent
 - Nix user packages (ripgrep, fd, fzf, jq, lazygit, Neovim, Hack Nerd Font)
-- Pi coding agent setup: Ponytail's coding workflow plus OpenAI Codex, Claude, Grok, and OpenRouter
-  models wired up for quick manual switching (see [Pi coding agent](#pi-coding-agent) below)
+- Coding agent setup: Ponytail skills for Claude Code, Codex, Cursor, Windsurf, and Pi, plus OpenAI
+  Codex, Claude, Grok, and OpenRouter models in Pi (see [Pi coding agent](#pi-coding-agent) below)
 - Shell (zsh + oh-my-zsh, `robbyrussell` theme, `git` plugin, existing aliases)
 - Editor (fresh Neovim config: lazy.nvim, treesitter, telescope, neo-tree, gitsigns, tokyonight)
 - Terminal (WezTerm config, tokyonight color scheme, dimmed unfocused panes)
-- `~/.gitconfig`, `~/.vimrc`, `~/.tmux.conf` carried over unchanged from this machine
+- `~/.gitconfig` and `~/.vimrc` carried over unchanged from this machine
 
 ## Prerequisites
 
@@ -94,6 +93,7 @@ package you want to keep is actually listed there.
 - `home.nix` - user-level config: shell, packages, and the symlinks described below.
 - `rebuild.sh` - re-applies the config after the first switch. Run this every time you make a change.
 - `.githooks/pre-commit` - blocks commits that contain secrets. `bootstrap.sh` and `rebuild.sh` turn it on.
+- `.github/workflows/check.yml` - evaluates the flake and smoke-tests the setup guards on pull requests.
 - `home/` - the actual config files that get symlinked into place.
 - `AGENTS.md` - rules for coding agents working in this repo: check for secrets, then PR and merge.
   `CLAUDE.md` imports it.
@@ -123,16 +123,16 @@ than set up a fresh opinionated one:
    alone; add entries here if you want Nix to manage them.
 3. **`home-manager.backupFileExtension = "hm-backup"`** is set in `flake.nix`. The reference doesn't
    need this because it targets fresh machines. This machine already had a plain `~/.zshrc`,
-   `~/.gitconfig`, `~/.vimrc`, and `~/.tmux.conf`; without this setting the first switch fails instead
+   `~/.gitconfig` and `~/.vimrc`; without this setting the first switch fails instead
    of adopting them. With it, home-manager renames each pre-existing file to `<name>.hm-backup` before
    symlinking its own.
 4. **No opinionated `~/.config/herdr` content beyond keybindings.** The reference ships a personal
    theme/extension for `herdr` - that's the original author's own audited choice, not something to
    carry over blind. `herdr` is installed here with just a small `home/.config/herdr/config.toml` for
-   keybindings that match this repo's tmux prefix, left otherwise at its defaults.
-   `~/.pi/agent/settings.json` for the Pi coding agent *is* managed here (model selection only) - see
-   [Pi coding agent](#pi-coding-agent) below - but everything else under `~/.pi/agent/` (auth tokens,
-   the cached model catalog, project trust decisions, extensions) is still left alone: those are either
+   its Ctrl+B prefix and pane keybindings, left otherwise at its defaults.
+   `~/.pi/agent/settings.json` and `~/.pi/agent/extensions/` for the Pi coding agent *are* managed
+   here - see [Pi coding agent](#pi-coding-agent) below. Everything else under `~/.pi/agent/` (auth
+   tokens, the cached model catalog, and project trust decisions) is still left alone: those are either
    secrets or pure machine/session state that don't belong in a git repo.
 5. **No Claude/Codex/opencode `AGENTS.md` symlinks, no `~/.claude/settings.json` management.** Out of
    scope for this repo; those are managed separately.
@@ -145,9 +145,9 @@ than set up a fresh opinionated one:
 above are - edit it here, `./rebuild.sh` isn't needed for changes to take effect (Pi reads it fresh each
 launch). It configures model selection and automatic fallback:
 
-- `packages` installs [Ponytail](https://github.com/DietrichGebert/ponytail) globally from its GitHub
-  repository, making its coding workflow and commands available in every Pi session. Pi clones it on
-  the next launch and keeps it managed as a Git package.
+- `home.nix` installs [Ponytail](https://github.com/DietrichGebert/ponytail) globally through
+  skills.sh for Claude Code, Codex, Cursor, Windsurf, and Pi on every `./rebuild.sh`. An installation
+  failure stops the switch instead of leaving the skills silently missing.
 - `packages` also installs [`@cad0p/pi-fallback-provider`](https://github.com/cad0p/pi-fallback-provider),
   a third-party Pi extension: when the agent ends a turn with an error (quota, rate limit, etc.) and stays
   quiet for 20s - long enough for Pi's own same-provider retry to give up first - it automatically cycles
@@ -183,9 +183,8 @@ tool is likewise left for you to add.
 **One-time manual setup**, after `./rebuild.sh` applies the settings file (OAuth logins can't be
 scripted, so this part isn't automatic):
 
-1. Launch `pi`. It should install Ponytail and `@cad0p/pi-fallback-provider` on first run since they are
-   declared in settings; `pi list` confirms. If needed, force Ponytail's install with
-   `pi install git:github.com/DietrichGebert/ponytail`.
+1. Launch `pi`. It should install `@cad0p/pi-fallback-provider` on first run because it is declared
+   in settings; `pi list` confirms. Ponytail is already installed globally by `./rebuild.sh`.
 2. `/login` → **ChatGPT Plus/Pro (Codex)** → sign in. This is the default build model.
 3. `/login` → **Claude Pro/Max** → sign in. Pi supports Anthropic subscription auth directly (billed as
    extra usage past your plan's included limits) - no separate Anthropic API key needed.

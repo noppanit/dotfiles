@@ -53,7 +53,6 @@
       "rustup"
       "sshpass"
       "telnet"
-      "tmux"
       "uv"
       "vim"
       "watch"
