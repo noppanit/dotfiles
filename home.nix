@@ -55,8 +55,6 @@ in
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.gitconfig";
   home.file.".vimrc".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.vimrc";
-  home.file.".tmux.conf".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.tmux.conf";
   home.file.".config/nvim".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/nvim";
   home.file.".config/wezterm".source =
@@ -78,6 +76,6 @@ in
   # Install Ponytail skills globally for all supported harnesses via skills.sh
   # shortcut: network install on every switch, when to upgrade: make it idempotent or run once
   home.activation.installPonytailSkills = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    run npx skills add DietrichGebert/ponytail -a claude-code codex cursor windsurf pi -g -y || true
+    run npx skills add DietrichGebert/ponytail -a claude-code codex cursor windsurf pi -g -y
   '';
 }

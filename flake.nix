@@ -32,7 +32,7 @@
             home-manager.useUserPackages = true;
             home-manager.extraSpecialArgs = { inherit user; };
             home-manager.users.${user} = import ./home.nix;
-            # ~/.zshrc, ~/.gitconfig, ~/.vimrc, ~/.tmux.conf already exist as plain
+            # ~/.zshrc, ~/.gitconfig and ~/.vimrc already exist as plain
             # files on a machine being migrated to this repo. Without this, the
             # first switch fails instead of adopting them; with it, home-manager
             # renames the pre-existing file to "<name>.hm-backup" before symlinking.

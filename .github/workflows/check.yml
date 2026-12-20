@@ -1,0 +1,39 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+
+      - name: Check shell syntax
+        run: bash -n bootstrap.sh rebuild.sh .githooks/pre-commit
+
+      - name: Test existing dotfiles guards
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          mkdir "$tmp/.dotfiles"
+          for script in bootstrap.sh rebuild.sh; do
+            if HOME="$tmp" "./$script"; then
+              echo "$script accepted an existing ~/.dotfiles directory" >&2
+              exit 1
+            fi
+          done
+
+      - name: Evaluate flake
+        run: nix flake check --no-build
+
+      - name: Check system build
+        run: nix build .#darwinConfigurations.mac.system --dry-run
