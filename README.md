@@ -93,6 +93,7 @@ package you want to keep is actually listed there.
   Deviations below.)
 - `home.nix` - user-level config: shell, packages, and the symlinks described below.
 - `rebuild.sh` - re-applies the config after the first switch. Run this every time you make a change.
+- `.githooks/pre-commit` - blocks commits that contain secrets. `bootstrap.sh` and `rebuild.sh` turn it on.
 - `home/` - the actual config files that get symlinked into place.
 - `AGENTS.md` - rules for coding agents working in this repo: check for secrets, then PR and merge.
   `CLAUDE.md` imports it.

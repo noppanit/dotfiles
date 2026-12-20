@@ -17,11 +17,15 @@ diff, including changes you did not make.
 
    ```sh
    GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 \
+   GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=color.diff GIT_CONFIG_VALUE_0=never \
      nix run nixpkgs#gitleaks -- git --staged --redact --no-banner .
    ```
 
-   The two variables matter: with `color.diff=always` in the git config, gitleaks reads nothing and
+   The variables matter: with `color.diff=always` in the git config, gitleaks reads nothing and
    reports no leaks. A result of `scanned ~0 bytes` means nothing was checked.
+
+`.githooks/pre-commit` runs the same scan on every commit. Make sure it is on with
+`git config core.hooksPath .githooks`, and never skip it with `--no-verify`.
 
 If you find a secret, or the scan cannot run, stop: do not commit or push, and tell the user. If a secret
 was already pushed, tell the user right away so they can revoke it. Removing the commit is not enough.
