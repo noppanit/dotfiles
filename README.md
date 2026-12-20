@@ -161,7 +161,8 @@ launch). It configures model selection and automatic fallback:
 - `enabledModels` scopes `Ctrl+P` model cycling and sets the fallback order above (matched by glob, so
   it survives model-ID bumps in Pi's catalog):
   - GPT, Claude Sonnet/Opus/Fable, and Grok models by name
-  - every Meta model on OpenRouter (`meta/*` and the older `meta-llama/*`)
+  - the newest open-weight OpenRouter models from Qwen, Kimi, DeepSeek, GLM and other makers, listed by
+    exact ID, so add new releases by hand
 
   `extensions/openrouter-open-weights.ts` limits OpenRouter to open-weight models.
 
