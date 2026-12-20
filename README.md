@@ -13,8 +13,8 @@ Running the switch builds:
 - Homebrew apps: this machine's existing formulae (unchanged), plus WezTerm, herdr, and the Pi coding
   agent
 - Nix user packages (ripgrep, fd, fzf, jq, lazygit, Neovim, Hack Nerd Font)
-- Pi coding agent setup: Ponytail's coding workflow plus OpenAI Codex, Claude Opus, and Grok wired
-  up for quick manual switching (see [Pi coding agent](#pi-coding-agent) below)
+- Pi coding agent setup: Ponytail's coding workflow plus OpenAI Codex, Claude, Grok, and OpenRouter
+  models wired up for quick manual switching (see [Pi coding agent](#pi-coding-agent) below)
 - Shell (zsh + oh-my-zsh, `robbyrussell` theme, `git` plugin, existing aliases)
 - Editor (fresh Neovim config: lazy.nvim, treesitter, telescope, neo-tree, gitsigns, tokyonight)
 - Terminal (WezTerm config, tokyonight color scheme, dimmed unfocused panes)
@@ -155,9 +155,14 @@ launch). It configures model selection and automatic fallback:
   It's a small, single-maintainer package (MIT, ~3 GitHub stars at time of writing) - I read through its
   source before adding it, but Pi extensions run with full system access, same as any other npm package
   you'd install, so it's worth knowing that going in.
-- `enabledModels` lists three quick-switch targets for `Ctrl+P` model cycling (and the fallback order
-  above): an OpenAI Codex model, a Claude Opus model, and a Grok model (matched by glob, so it survives
-  dated model-ID bumps in Pi's catalog).
+- `enabledModels` scopes `Ctrl+P` model cycling and sets the fallback order above (matched by glob, so
+  it survives model-ID bumps in Pi's catalog):
+  - GPT, Claude Sonnet/Opus/Fable, and Grok models by name
+  - OpenRouter's `-latest` aliases for Claude Sonnet/Opus/Fable, GPT, and Grok
+  - every Meta model on OpenRouter (`meta/*` and the older `meta-llama/*`)
+
+  OpenRouter bills for usage, and the fallback extension can switch to it automatically. Its entries are
+  listed last so the other matches are tried first.
 - `retry.provider.maxRetries` is pinned to `0` so a provider/SDK-level retry never silently absorbs a
   quota/rate-limit error before the fallback extension (or you) gets a chance to react to it. Pi's own
   agent-level retry (`retry.enabled`) still backs off and retries transient errors automatically first.
@@ -180,7 +185,8 @@ scripted, so this part isn't automatic):
 3. `/login` → **Claude Pro/Max** → sign in. Pi supports Anthropic subscription auth directly (billed as
    extra usage past your plan's included limits) - no separate Anthropic API key needed.
 4. `/login xai` → **Use a subscription** (or an `XAI_API_KEY`) if you want Grok in the mix too.
-5. `/model`, pick the Codex model, press `Ctrl+S` to persist it as the startup default (this writes
+5. `/login openrouter` → enter an OpenRouter API key, for the OpenRouter entries in `enabledModels`.
+6. `/model`, pick the Codex model, press `Ctrl+S` to persist it as the startup default (this writes
    `defaultProvider`/`defaultModel` into the same settings file with whatever the live catalog's exact
    model ID is - deliberately not hand-typed here, since Pi's model IDs shift over time).
 6. From here, quota errors on Codex should auto-fall-back to Claude Opus/Grok on their own. Use
