@@ -66,6 +66,16 @@ in
   home.file.".pi/agent/extensions".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.pi/agent/extensions";
 
+  # One global instruction file shared by every agent harness (Cursor keeps user rules in its settings UI).
+  home.file.".claude/CLAUDE.md".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.agents/AGENTS.md";
+  home.file.".codex/AGENTS.md".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.agents/AGENTS.md";
+  home.file.".pi/agent/AGENTS.md".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.agents/AGENTS.md";
+  home.file.".codeium/windsurf/memories/global_rules.md".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.agents/AGENTS.md";
+
   # google-colab-cli isn't packaged in nixpkgs or Homebrew, so keep it
   # installed/updated via uv on every switch instead.
   # https://github.com/googlecolab/google-colab-cli
