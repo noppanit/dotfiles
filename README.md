@@ -12,7 +12,7 @@ Running the switch builds:
 
 - Homebrew apps: this machine's formulae, plus WezTerm, herdr, and the Pi coding agent
 - Nix user packages (ripgrep, fd, fzf, jq, lazygit, Neovim, Hack Nerd Font)
-- Coding agent setup: Ponytail skills for Claude Code, Codex, Cursor, Windsurf, and Pi, plus OpenAI
+- Coding agent setup: Ponytail and Unslop skills for Claude Code, Codex, Cursor, Windsurf, and Pi, plus OpenAI
   Codex, Claude, Grok, and OpenRouter models in Pi (see [Pi coding agent](#pi-coding-agent) below)
 - Shell (zsh + oh-my-zsh, `robbyrussell` theme, `git` plugin, existing aliases)
 - Editor (fresh Neovim config: lazy.nvim, treesitter, telescope, neo-tree, gitsigns, tokyonight)
@@ -145,8 +145,8 @@ than set up a fresh opinionated one:
 above are - edit it here, `./rebuild.sh` isn't needed for changes to take effect (Pi reads it fresh each
 launch). It configures model selection and automatic fallback:
 
-- `home.nix` installs [Ponytail](https://github.com/DietrichGebert/ponytail) globally through
-  skills.sh for Claude Code, Codex, Cursor, Windsurf, and Pi on every `./rebuild.sh`. An installation
+- `home.nix` installs [Ponytail](https://github.com/DietrichGebert/ponytail) and
+  [Unslop](https://github.com/heydamir/unslop) globally through skills.sh for Claude Code, Codex, Cursor, Windsurf, and Pi on every `./rebuild.sh`. An installation
   failure stops the switch instead of leaving the skills silently missing.
 - `packages` also installs [`@cad0p/pi-fallback-provider`](https://github.com/cad0p/pi-fallback-provider),
   a third-party Pi extension: when the agent ends a turn with an error (quota, rate limit, etc.) and stays
