@@ -148,6 +148,9 @@ launch). It configures model selection and automatic fallback:
 - `home.nix` installs [Ponytail](https://github.com/DietrichGebert/ponytail) and
   [Unslop](https://github.com/heydamir/unslop) globally through skills.sh for Claude Code, Codex, Cursor, Windsurf, and Pi on every `./rebuild.sh`. An installation
   failure stops the switch instead of leaving the skills silently missing.
+- `home/.agents/AGENTS.md` is the shared global instruction file, symlinked to `~/.claude/CLAUDE.md`,
+  `~/.codex/AGENTS.md`, `~/.pi/agent/AGENTS.md` and Windsurf's `global_rules.md`. It tells every agent to
+  use `unslop` for design work. Cursor keeps user rules in its settings UI, so paste it there by hand.
 - `packages` also installs [`@cad0p/pi-fallback-provider`](https://github.com/cad0p/pi-fallback-provider),
   a third-party Pi extension: when the agent ends a turn with an error (quota, rate limit, etc.) and stays
   quiet for 20s - long enough for Pi's own same-provider retry to give up first - it automatically cycles
