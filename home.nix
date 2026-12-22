@@ -85,6 +85,16 @@ in
     run /opt/homebrew/bin/uv tool install --upgrade google-colab-cli
   '';
 
+  # agent-reach (web/YouTube/GitHub/etc. access CLI for agents) isn't packaged anywhere, so install
+  # it with uv, pinned to a release tag (not "latest") so an upstream push can't change what runs.
+  # Bump the tag after reading the release. `agent-reach setup` is deliberately not run here: it
+  # installs channels and writes a skill into ~/.agents/skills, so run it yourself once.
+  # The PyPI package named agent-reach is a different project; never install that one.
+  # https://github.com/Panniantong/agent-reach
+  home.activation.installAgentReach = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run /opt/homebrew/bin/uv tool install --force https://github.com/Panniantong/Agent-Reach/releases/download/v1.6.3/agent-reach.zip
+  '';
+
   # Install Ponytail and Unslop skills globally for all supported harnesses via skills.sh
   # shortcut: network install on every switch, when to upgrade: make it idempotent or run once
   home.activation.installAgentSkills = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
