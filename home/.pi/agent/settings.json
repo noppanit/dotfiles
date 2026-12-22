@@ -1,6 +1,8 @@
 {
   "packages": [
-    "npm:@cad0p/pi-fallback-provider"
+    "npm:@cad0p/pi-fallback-provider",
+    "npm:pi-auto-model",
+    "npm:pi-sub-quota"
   ],
   "defaultProvider": "openai-codex",
   "defaultModel": "gpt-5.6-sol",

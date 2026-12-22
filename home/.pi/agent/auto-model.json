@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "policy": "balanced",
+  "constraints": {
+    "providerAllow": ["openai-codex", "xai", "openrouter"]
+  },
+  "quota": {
+    "enabled": true,
+    "providers": {
+      "xai": { "maxUsd": 5, "warningUvi": 0.8, "blockUvi": 1 },
+      "openrouter": { "maxUsd": 5, "warningUvi": 0.8, "blockUvi": 1 }
+    }
+  },
+  "budget": {
+    "dailyUsd": 10,
+    "onExceed": "downgrade"
+  }
+}
