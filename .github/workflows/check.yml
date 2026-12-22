@@ -10,7 +10,9 @@ permissions:
 
 jobs:
   check:
-    runs-on: macos-latest
+    # Nothing is built here, only evaluated, so Linux can check the darwin config. macOS runners are
+    # often out of capacity, and GitHub fails a job that gets no runner within 15 minutes.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
