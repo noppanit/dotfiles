@@ -89,4 +89,18 @@ in
     run npx skills add DietrichGebert/ponytail -a claude-code codex cursor windsurf pi -g -y
     run npx skills add heydamir/unslop -a claude-code codex cursor windsurf pi -g -y
   '';
+
+  # Register RTK's output-compression hook in each harness. Claude uses --hook-only so rtk
+  # doesn't append @RTK.md to the shared AGENTS.md; Codex needs its AGENTS.md reference, which
+  # rtk skips if the file already has it. Windsurf has no hook API (rules file only), so it is
+  # not covered. Re-running is idempotent. rtk is installed by Homebrew (configuration.nix).
+  home.activation.installRtkHooks = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    export PATH=/opt/homebrew/bin:$PATH
+    if command -v rtk >/dev/null; then
+      run rtk init -g --agent claude --hook-only --auto-patch
+      run rtk init -g --codex
+      run rtk init -g --agent cursor --auto-patch
+      run rtk init -g --agent pi
+    fi
+  '';
 }
