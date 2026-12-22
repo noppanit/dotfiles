@@ -2,8 +2,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 // Auto-switch to GPT-6 Astra for 3D-flavored prompts, and back to the
 // default driver once the topic moves on. Quota/error fallback away from
-// Astra is handled separately by @cad0p/pi-fallback-provider, which cycles
-// through settings.json's enabledModels list.
+// Astra is handled separately by pi-auto-model (failover and circuit breaker).
 
 const ASTRA_PROVIDER = "openai-codex";
 const ASTRA_MODEL_ID = "gpt-6-astra";

@@ -2,13 +2,31 @@
   "enabled": true,
   "policy": "balanced",
   "constraints": {
-    "providerAllow": ["openai-codex", "xai", "openrouter"]
+    "providerAllow": [
+      "openai-codex",
+      "xai",
+      "openrouter"
+    ]
   },
   "quota": {
     "enabled": true,
     "providers": {
-      "xai": { "maxUsd": 5, "warningUvi": 0.8, "blockUvi": 1 },
-      "openrouter": { "maxUsd": 5, "warningUvi": 0.8, "blockUvi": 1 }
+      "xai": {
+        "maxUsd": 5,
+        "warningUvi": 0.8,
+        "blockUvi": 1
+      },
+      "openrouter": {
+        "maxUsd": 5,
+        "warningUvi": 0.8,
+        "blockUvi": 1
+      },
+      "openai-codex": {
+        "maxRequests": 2000,
+        "windowMs": 604800000,
+        "warningUvi": 0.8,
+        "blockUvi": 1
+      }
     }
   },
   "budget": {
