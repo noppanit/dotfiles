@@ -60,6 +60,7 @@
       # newly added
       "herdr"          # terminal agent multiplexer, https://herdr.dev
       "pi-coding-agent" # Pi coding agent CLI, https://pi.dev
+      "rtk"             # compresses command output for agents, https://github.com/rtk-ai/rtk
     ];
     casks = [
       "wezterm"
