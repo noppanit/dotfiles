@@ -1,6 +1,5 @@
 {
   "packages": [
-    "npm:@cad0p/pi-fallback-provider",
     "npm:pi-auto-model",
     "npm:pi-sub-quota"
   ],
@@ -44,6 +43,7 @@
   "lastChangelogVersion": "1.10.0",
   "theme": "dark",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:@cad0p/pi-fallback-provider\",\"scope\":\"user\"}": "0.2.0"
+    "{\"source\":\"npm:@cad0p/pi-fallback-provider\",\"scope\":\"user\"}": "0.2.0",
+    "{\"source\":\"npm:pi-sub-quota\",\"scope\":\"user\"}": "0.2.5"
   }
 }
