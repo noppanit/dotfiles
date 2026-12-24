@@ -1,11 +1,17 @@
 # Gets Windows 10 ready for these dotfiles: Ubuntu on WSL2, and WezTerm opening into it.
-# Run in PowerShell as Administrator. Safe to run again, e.g. after the reboot.
-#Requires -RunAsAdministrator
+# Run in a normal PowerShell window, NOT as Administrator: winget refuses to install per-user
+# apps such as Claude Code from an elevated one. Windows asks for permission when a step needs it.
+# Safe to run again, e.g. after the reboot.
 param([string]$Ref = 'main') # branch to set up from
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $env:WSL_UTF8 = '1'
 $raw = "https://raw.githubusercontent.com/noppanit/dotfiles/$Ref"
+
+$me = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
+if ($me.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    throw 'Run this from a normal PowerShell window, not as Administrator.'
+}
 
 if ([Environment]::OSVersion.Version.Build -lt 19041) {
     throw 'WSL2 needs Windows 10 version 2004 (build 19041) or later. Run Windows Update first.'
@@ -15,9 +21,9 @@ if ([Environment]::OSVersion.Version.Build -lt 19041) {
 $distros = @(wsl.exe --list --quiet) | ForEach-Object { ($_ -replace "`0", '').Trim() }
 if ($distros -notcontains 'Ubuntu') {
     Write-Host '==> Installing WSL2 and Ubuntu'
-    wsl.exe --install -d Ubuntu
-    if ($LASTEXITCODE -ne 0) {
-        throw "wsl --install failed (exit $LASTEXITCODE). Check that virtualization is enabled in the BIOS."
+    $install = Start-Process wsl.exe -ArgumentList '--install', '-d', 'Ubuntu' -Verb RunAs -Wait -PassThru
+    if ($install.ExitCode -ne 0) {
+        throw "wsl --install failed (exit $($install.ExitCode)). Check that virtualization is enabled in the BIOS."
     }
     Write-Host 'Reboot Windows, finish creating your Ubuntu user, then run this script again.'
     return

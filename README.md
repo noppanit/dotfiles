@@ -66,7 +66,7 @@ nix build .#darwinConfigurations.mac.system --dry-run
 Windows stays as it is; the setup runs in Ubuntu inside it. You need version 2004 (build 19041) or later
 and virtualization enabled in the BIOS.
 
-1. In PowerShell **as Administrator**:
+1. In a normal PowerShell window (**not** as Administrator; Windows asks for permission when needed):
 
    ```powershell
    iwr -UseBasicParsing https://raw.githubusercontent.com/noppanit/dotfiles/main/windows/setup.ps1 -OutFile $env:TEMP\setup.ps1
