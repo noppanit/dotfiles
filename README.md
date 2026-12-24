@@ -74,7 +74,7 @@ and virtualization enabled in the BIOS.
    ```
 
    The first run installs Ubuntu. Reboot, create your Ubuntu user, and run the second line again. That run
-   installs WezTerm (opening into Ubuntu), a native Claude Code and a "Keep Ubuntu awake" desktop icon.
+   installs Hack Nerd Font, WezTerm (opening into Ubuntu), a native Claude Code and a "Keep Ubuntu awake" desktop icon.
 
 2. In WezTerm:
 

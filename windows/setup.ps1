@@ -44,6 +44,32 @@ if (Get-Command winget.exe -ErrorAction SilentlyContinue) {
     Write-Warning 'winget not found. Install "App Installer" from the Microsoft Store, then run this again.'
 }
 
+# Installed for your user only, so it needs no administrator rights (Windows 10 1809 or later).
+Write-Host '==> Hack Nerd Font'
+$fonts = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
+if (-not (Test-Path (Join-Path $fonts 'HackNerdFont-Regular.ttf'))) {
+    try {
+        $zip = Join-Path $env:TEMP 'Hack.zip'
+        $unzipped = Join-Path $env:TEMP 'HackNerdFont'
+        Invoke-WebRequest -UseBasicParsing 'https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/Hack.zip' -OutFile $zip
+        if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '8ca33a60c791392d872b80d26c42f2bfa914a480f9eb2d7516d9f84373c36897') {
+            throw 'the download does not match the expected checksum'
+        }
+        Expand-Archive $zip $unzipped -Force
+        New-Item -ItemType Directory -Force $fonts | Out-Null
+        $key = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
+        if (-not (Test-Path $key)) { New-Item -Path $key -Force | Out-Null }
+        # Regular goes last: its presence marks the install as complete.
+        foreach ($style in 'Bold', 'Italic', 'BoldItalic', 'Regular') {
+            $file = "HackNerdFont-$style.ttf"
+            Copy-Item (Join-Path $unzipped $file) $fonts -Force
+            New-ItemProperty -Path $key -Name "Hack Nerd Font $style (TrueType)" -Value (Join-Path $fonts $file) -PropertyType String -Force | Out-Null
+        }
+    } catch {
+        Write-Warning "Could not install the font, WezTerm will use a stand-in: $_"
+    }
+}
+
 $config = Join-Path $env:USERPROFILE '.wezterm.lua'
 if ((Test-Path $config) -and -not (Test-Path "$config.bak")) { Copy-Item $config "$config.bak" }
 Invoke-WebRequest -UseBasicParsing "$raw/home/.config/wezterm/wezterm.lua" -OutFile $config
