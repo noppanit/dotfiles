@@ -7,4 +7,8 @@ if [ -e "$HOME/.dotfiles" ] && [ ! -L "$HOME/.dotfiles" ]; then
 fi
 ln -sfn "$DIR" ~/.dotfiles
 git -C "$DIR" config core.hooksPath .githooks
+if [ "$(uname -s)" = Linux ]; then
+  exec nix run "$HOME/.dotfiles#home-manager" -- \
+    switch --flake "$HOME/.dotfiles#wsl" --impure -b hm-backup
+fi
 exec sudo darwin-rebuild switch --flake ~/.dotfiles#mac

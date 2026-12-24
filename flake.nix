@@ -12,13 +12,23 @@
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
+
+    # Linux only: newer herdr, Pi, Claude Code, Codex and rtk than the stable branch has,
+    # close to what Homebrew gives the Mac.
+    nixpkgs-unstable.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz";
   };
 
-  outputs = inputs@{ self, nix-darwin, nix-homebrew, home-manager, nixpkgs }:
+  outputs = inputs@{ self, nix-darwin, nix-homebrew, home-manager, nixpkgs, nixpkgs-unstable }:
     let
       # The one username line to change if this isn't your machine.
       # bootstrap.sh offers to rewrite this for you if your macOS username differs.
       user = "toy";
+
+      # Ubuntu on WSL2: the username comes from the environment (needs --impure), so there
+      # is nothing to edit. A pure evaluation, as in CI, falls back to a placeholder.
+      linux = "x86_64-linux";
+      envUser = builtins.getEnv "USER";
+      wslUser = if envUser == "" then "wsl" else envUser;
     in
     {
       darwinConfigurations."mac" = nix-darwin.lib.darwinSystem {
@@ -40,5 +50,17 @@
           }
         ];
       };
+
+      homeConfigurations."wsl" = home-manager.lib.homeManagerConfiguration {
+        pkgs = nixpkgs.legacyPackages.${linux};
+        extraSpecialArgs = {
+          user = wslUser;
+          unstable = import nixpkgs-unstable { system = linux; config.allowUnfree = true; };
+        };
+        modules = [ ./home.nix ./wsl.nix ];
+      };
+
+      # So bootstrap.sh and rebuild.sh use the locked home-manager.
+      packages.${linux}.home-manager = home-manager.packages.${linux}.default;
     };
 }
