@@ -18,7 +18,16 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
 
       - name: Check shell syntax
-        run: bash -n bootstrap.sh rebuild.sh .githooks/pre-commit
+        run: bash -n bootstrap.sh rebuild.sh wsl/bootstrap.sh .githooks/pre-commit
+
+      - name: Check PowerShell syntax
+        shell: pwsh
+        run: |
+          foreach ($file in Get-ChildItem windows/*.ps1) {
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$null, [ref]$errors)
+            if ($errors) { $errors; exit 1 }
+          }
 
       - name: Test existing dotfiles guards
         shell: bash
@@ -39,3 +48,7 @@ jobs:
 
       - name: Check system build
         run: nix build .#darwinConfigurations.mac.system --dry-run
+
+      # Really built, not just evaluated: the runner is the same platform as WSL2.
+      - name: Build the Ubuntu (WSL2) setup
+        run: nix build .#homeConfigurations.wsl.activationPackage --no-link

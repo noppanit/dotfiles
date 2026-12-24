@@ -61,6 +61,42 @@ nix flake check --no-build
 nix build .#darwinConfigurations.mac.system --dry-run
 ```
 
+## Windows 10 (Ubuntu on WSL2)
+
+Windows stays as it is; the setup runs in Ubuntu inside it. You need version 2004 (build 19041) or later
+and virtualization enabled in the BIOS.
+
+1. In PowerShell **as Administrator**:
+
+   ```powershell
+   iwr -UseBasicParsing https://raw.githubusercontent.com/noppanit/dotfiles/main/windows/setup.ps1 -OutFile $env:TEMP\setup.ps1
+   powershell -ExecutionPolicy Bypass -File $env:TEMP\setup.ps1
+   ```
+
+   The first run installs Ubuntu. Reboot, create your Ubuntu user, and run the second line again. That run
+   installs WezTerm (opening into Ubuntu), a native Claude Code and a "Keep Ubuntu awake" desktop icon.
+
+2. In WezTerm:
+
+   ```sh
+   git clone https://github.com/noppanit/dotfiles ~/code/dotfiles
+   cd ~/code/dotfiles
+   ./bootstrap.sh
+   ```
+
+   If it asks you to restart WSL to turn on systemd, run `wsl --shutdown` in PowerShell and run it again.
+   It ends by asking you to sign in to Tailscale.
+
+After that `./rebuild.sh`, the shell aliases, `claude`, `codex`, `pi` and `herdr` work as on the Mac, plus
+`pbcopy`, `pbpaste` and `open`. In WezTerm, Alt takes the place of Cmd (copy, paste, new tab, close tab,
+new window).
+
+From another machine on your tailnet, with the PC on and Ubuntu running (double-click "Keep Ubuntu
+awake"): `herdr --remote ssh://<ubuntu-user>@<pc-name>`.
+
+Differences from the Mac: RTK is not registered for Codex, and nothing here installs the Mac-only or
+desktop apps (Ollama, Blender, OpenWhispr, JupyterLab).
+
 ## Daily use
 
 Edit the config files in place, then apply:
@@ -94,6 +130,7 @@ package you want to keep is actually listed there.
 - `rebuild.sh` - re-applies the config after the first switch. Run this every time you make a change.
 - `.githooks/pre-commit` - blocks commits that contain secrets. `bootstrap.sh` and `rebuild.sh` turn it on.
 - `.github/workflows/check.yml` - evaluates the flake and smoke-tests the setup guards on pull requests.
+- `wsl.nix`, `wsl/bootstrap.sh`, `windows/` - the Ubuntu-on-Windows setup (see above).
 - `home/` - the actual config files that get symlinked into place.
 - `AGENTS.md` - rules for coding agents working in this repo: check for secrets, then PR and merge.
   `CLAUDE.md` imports it.
