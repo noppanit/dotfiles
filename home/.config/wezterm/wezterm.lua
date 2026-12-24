@@ -38,6 +38,20 @@ if wezterm.target_triple:find("windows") then
     { key = "t", mods = "ALT", action = act.SpawnTab("CurrentPaneDomain") },
     { key = "w", mods = "ALT", action = act.CloseCurrentTab({ confirm = true }) },
     { key = "n", mods = "ALT", action = act.SpawnWindow },
+    { key = "v", mods = "CTRL", action = act.PasteFrom("Clipboard") },
+    -- Ctrl+C copies when text is selected, and interrupts otherwise.
+    {
+      key = "c",
+      mods = "CTRL",
+      action = wezterm.action_callback(function(window, pane)
+        if window:get_selection_text_for_pane(pane) ~= "" then
+          window:perform_action(act.CopyTo("Clipboard"), pane)
+          window:perform_action(act.ClearSelection, pane)
+        else
+          window:perform_action(act.SendKey({ key = "c", mods = "CTRL" }), pane)
+        end
+      end),
+    },
   }
 end
 
