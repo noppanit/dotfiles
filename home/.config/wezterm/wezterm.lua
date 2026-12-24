@@ -24,4 +24,20 @@ config.inactive_pane_hsb = {
 
 config.scrollback_lines = 5000
 
+-- Windows: open straight into Ubuntu (WSL2), and use Alt where macOS uses Cmd.
+if wezterm.target_triple:find("windows") then
+  config.default_domain = "WSL:Ubuntu"
+  config.font = wezterm.font_with_fallback({ "Hack Nerd Font", "JetBrains Mono" })
+  config.warn_about_missing_glyphs = false
+
+  local act = wezterm.action
+  config.keys = {
+    { key = "c", mods = "ALT", action = act.CopyTo("Clipboard") },
+    { key = "v", mods = "ALT", action = act.PasteFrom("Clipboard") },
+    { key = "t", mods = "ALT", action = act.SpawnTab("CurrentPaneDomain") },
+    { key = "w", mods = "ALT", action = act.CloseCurrentTab({ confirm = true }) },
+    { key = "n", mods = "ALT", action = act.SpawnWindow },
+  }
+end
+
 return config

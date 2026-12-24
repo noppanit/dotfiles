@@ -1,0 +1,60 @@
+# Gets Windows 10 ready for these dotfiles: Ubuntu on WSL2, and WezTerm opening into it.
+# Run in PowerShell as Administrator. Safe to run again, e.g. after the reboot.
+#Requires -RunAsAdministrator
+param([string]$Ref = 'main') # branch to set up from
+$ErrorActionPreference = 'Stop'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$env:WSL_UTF8 = '1'
+$raw = "https://raw.githubusercontent.com/noppanit/dotfiles/$Ref"
+
+if ([Environment]::OSVersion.Version.Build -lt 19041) {
+    throw 'WSL2 needs Windows 10 version 2004 (build 19041) or later. Run Windows Update first.'
+}
+
+# Older wsl.exe builds print UTF-16 and ignore WSL_UTF8, so strip the null characters.
+$distros = @(wsl.exe --list --quiet) | ForEach-Object { ($_ -replace "`0", '').Trim() }
+if ($distros -notcontains 'Ubuntu') {
+    Write-Host '==> Installing WSL2 and Ubuntu'
+    wsl.exe --install -d Ubuntu
+    if ($LASTEXITCODE -ne 0) {
+        throw "wsl --install failed (exit $LASTEXITCODE). Check that virtualization is enabled in the BIOS."
+    }
+    Write-Host 'Reboot Windows, finish creating your Ubuntu user, then run this script again.'
+    return
+}
+
+Write-Host '==> Updating WSL (needed for systemd)'
+wsl.exe --update
+if ($LASTEXITCODE -ne 0) { Write-Warning 'wsl --update failed; run it by hand if bootstrap.sh cannot start systemd.' }
+wsl.exe --set-version Ubuntu 2 | Out-Null
+
+# Claude Code is also installed on Windows itself, so it can help if Ubuntu ever breaks.
+Write-Host '==> WezTerm and Claude Code'
+if (Get-Command winget.exe -ErrorAction SilentlyContinue) {
+    foreach ($id in 'wez.wezterm', 'Anthropic.ClaudeCode') {
+        winget.exe install --id $id --exact --accept-source-agreements --accept-package-agreements
+    }
+} else {
+    Write-Warning 'winget not found. Install "App Installer" from the Microsoft Store, then run this again.'
+}
+
+$config = Join-Path $env:USERPROFILE '.wezterm.lua'
+if ((Test-Path $config) -and -not (Test-Path "$config.bak")) { Copy-Item $config "$config.bak" }
+Invoke-WebRequest -UseBasicParsing "$raw/home/.config/wezterm/wezterm.lua" -OutFile $config
+
+Write-Host '==> "Keep Ubuntu awake" desktop icon'
+$folder = Join-Path $env:LOCALAPPDATA 'dotfiles'
+New-Item -ItemType Directory -Force $folder | Out-Null
+$keepAwake = Join-Path $folder 'keep-awake.ps1'
+Invoke-WebRequest -UseBasicParsing "$raw/windows/keep-awake.ps1" -OutFile $keepAwake
+$link = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Keep Ubuntu awake.lnk'
+$shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($link)
+$shortcut.TargetPath = 'powershell.exe'
+$shortcut.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$keepAwake`""
+$shortcut.Save()
+
+Write-Host ''
+Write-Host 'Done. Open WezTerm and run:'
+Write-Host "  git clone -b $Ref https://github.com/noppanit/dotfiles ~/code/dotfiles"
+Write-Host '  cd ~/code/dotfiles'
+Write-Host '  ./bootstrap.sh'
