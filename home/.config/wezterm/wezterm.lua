@@ -27,6 +27,7 @@ config.scrollback_lines = 5000
 -- Windows: open straight into Ubuntu (WSL2), and use Alt where macOS uses Cmd.
 if wezterm.target_triple:find("windows") then
   config.default_domain = "WSL:Ubuntu"
+  config.window_decorations = "TITLE | RESIZE" -- a title bar, so the window can be dragged
   config.font = wezterm.font_with_fallback({ "Hack Nerd Font", "JetBrains Mono" })
   config.warn_about_missing_glyphs = false
 
