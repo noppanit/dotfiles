@@ -2,11 +2,14 @@
 
 let
   dotfiles = "${config.home.homeDirectory}/.dotfiles";
+  inherit (pkgs.stdenv) isDarwin;
+  # Homebrew's uv on the Mac, the Nix one elsewhere.
+  uv = if isDarwin then "/opt/homebrew/bin/uv" else "${pkgs.uv}/bin/uv";
 in
 
 {
   home.username = user;
-  home.homeDirectory = "/Users/${user}";
+  home.homeDirectory = if isDarwin then "/Users/${user}" else "/home/${user}";
   home.stateVersion = "24.11";
 
   home.packages = with pkgs; [
@@ -31,10 +34,10 @@ in
       plugins = [ "git" ];
     };
     shellAliases = {
-      ls = "ls -G";
-      ll = "ls -lhG";
-      la = "ls -lahG";
-      cc = "caffeinate -d claude --dangerously-skip-permissions";
+      ls = if isDarwin then "ls -G" else "ls --color=auto";
+      ll = if isDarwin then "ls -lhG" else "ls -lh --color=auto";
+      la = if isDarwin then "ls -lahG" else "ls -lah --color=auto";
+      cc = "${lib.optionalString isDarwin "caffeinate -d "}claude --dangerously-skip-permissions";
     };
     initContent = ''
       # rbenv
@@ -82,7 +85,7 @@ in
   # installed/updated via uv on every switch instead.
   # https://github.com/googlecolab/google-colab-cli
   home.activation.installColabCli = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    run /opt/homebrew/bin/uv tool install --upgrade google-colab-cli
+    run ${uv} tool install --upgrade google-colab-cli
   '';
 
   # agent-reach (web/YouTube/GitHub/etc. access CLI for agents) isn't packaged anywhere, so install
@@ -92,12 +95,13 @@ in
   # The PyPI package named agent-reach is a different project; never install that one.
   # https://github.com/Panniantong/agent-reach
   home.activation.installAgentReach = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    run /opt/homebrew/bin/uv tool install --force https://github.com/Panniantong/Agent-Reach/releases/download/v1.6.3/agent-reach.zip
+    run ${uv} tool install --force https://github.com/Panniantong/Agent-Reach/releases/download/v1.6.3/agent-reach.zip
   '';
 
   # Install Ponytail and Unslop skills globally for all supported harnesses via skills.sh
   # shortcut: network install on every switch, when to upgrade: make it idempotent or run once
   home.activation.installAgentSkills = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    ${lib.optionalString (!isDarwin) ''export PATH=${lib.makeBinPath [ pkgs.nodejs pkgs.git ]}:$PATH''}
     run npx skills add DietrichGebert/ponytail -a claude-code codex cursor windsurf pi -g -y
     run npx skills add heydamir/unslop -a claude-code codex cursor windsurf pi -g -y
   '';
@@ -107,10 +111,12 @@ in
   # rtk skips if the file already has it. Windsurf has no hook API (rules file only), so it is
   # not covered. Re-running is idempotent. rtk is installed by Homebrew (configuration.nix).
   home.activation.installRtkHooks = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    export PATH=/opt/homebrew/bin:$PATH
+    export PATH=${if isDarwin then "/opt/homebrew/bin" else "${config.home.path}/bin"}:$PATH
     if command -v rtk >/dev/null; then
       run rtk init -g --agent claude --hook-only --auto-patch
-      run rtk init -g --codex
+      # Skipped on Linux: it writes a path with your username into the shared AGENTS.md,
+      # which is a tracked file in this public repo.
+      ${lib.optionalString isDarwin "run rtk init -g --codex"}
       run rtk init -g --agent cursor --auto-patch
       run rtk init -g --agent pi
     fi

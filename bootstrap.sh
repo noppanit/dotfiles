@@ -10,6 +10,11 @@ if [ -e "$HOME/.dotfiles" ] && [ ! -L "$HOME/.dotfiles" ]; then
   exit 1
 fi
 
+# Ubuntu on WSL2 (Windows) has its own steps.
+if [ "$(uname -s)" = Linux ]; then
+  exec "$DIR/wsl/bootstrap.sh"
+fi
+
 echo "==> Step 1: Determinate Nix"
 if command -v nix >/dev/null 2>&1; then
   echo "    nix already installed, skipping"
