@@ -84,6 +84,13 @@ and virtualization enabled in the BIOS.
    ./bootstrap.sh
    ```
 
+   It asks for your **Ubuntu** password (for `sudo`), which is separate from the Windows one. If you never
+   set one or forgot it, set a new one from a normal PowerShell window, then run `./bootstrap.sh` again:
+
+   ```powershell
+   wsl -d Ubuntu -u root passwd <ubuntu-user>
+   ```
+
    If it asks you to restart WSL to turn on systemd, run `wsl --shutdown` in PowerShell and run it again.
    It ends by asking you to sign in to Tailscale.
 
