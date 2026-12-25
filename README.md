@@ -248,13 +248,11 @@ scripted, so this part isn't automatic):
 On the Mac, `./rebuild.sh` installs the official [Blender MCP server](https://www.blender.org/lab/mcp-server/)
 with `uv` and registers it with Claude Code as `blender`. It needs Blender 5.1 or later.
 
-**One-time manual setup:**
+The same rebuild installs the matching Blender add-on (v1.0.3, from a sha256-checked zip) and enables
+it. It starts its server automatically and listens on port 9876.
 
-1. In Blender, open Preferences → Get Extensions → Repositories and add the Blender Lab repository,
-   `https://lab.blender.org/`.
-2. Find the MCP add-on, install and enable it, then start the server from the add-on's preferences (or turn
-   on auto-start there). It listens on port 9876.
-3. Run `claude mcp list` to check the connection.
+**What is left by hand:** restart Blender if it was already open, and restart Claude Code so it loads
+the new `blender` tools. Run `claude mcp list` to check the connection.
 
 The server lets an agent run Python inside Blender with your user's access. Save your work first, and
 only use it with prompts and files you trust.

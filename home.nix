@@ -110,6 +110,25 @@ in
     fi
   '');
 
+  # The matching Blender add-on (v1.0.3, same release as the server above), installed from a
+  # sha256-checked zip so nothing floats and no Lab repository or online access is needed. Enabling it
+  # turns on its autostart, which listens on localhost:9876. A running Blender must be restarted to
+  # load it. Mac only, like the Blender cask.
+  home.activation.installBlenderMcpAddon = lib.mkIf isDarwin (lib.hm.dag.entryAfter [ "installBlenderMcp" ] ''
+    blender=/Applications/Blender.app/Contents/MacOS/Blender
+    if [ -x "$blender" ]; then
+      dir=$(mktemp -d)
+      zip="$dir/mcp-1.0.3.zip"
+      if /usr/bin/curl -fsSL -o "$zip" https://projects.blender.org/lab/blender_mcp/releases/download/v1.0.3/mcp-1.0.3.zip \
+        && [ "$(/usr/bin/shasum -a 256 "$zip" | cut -d' ' -f1)" = a7a9da816192502e5a0a202a396444e266b47d8fc4f74ad4698048bd43040707 ]; then
+        run "$blender" -b --command extension install-file -r user_default -e "$zip"
+      else
+        echo "Blender MCP add-on: download or sha256 check failed, not installing" >&2
+      fi
+      rm -rf "$dir"
+    fi
+  '');
+
   # Install Ponytail and Unslop skills globally for all supported harnesses via skills.sh
   # shortcut: network install on every switch, when to upgrade: make it idempotent or run once
   home.activation.installAgentSkills = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
