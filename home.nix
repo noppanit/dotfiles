@@ -98,6 +98,18 @@ in
     run ${uv} tool install --force https://github.com/Panniantong/Agent-Reach/releases/download/v1.6.3/agent-reach.zip
   '';
 
+  # Official Blender MCP server (https://www.blender.org/lab/mcp-server/), pinned to the v1.0.3
+  # commit because it lets an agent run Python inside Blender. The PyPI package named blender-mcp is a
+  # different, community project; never install that one. The Blender add-on is a manual step (README).
+  # Mac only, like the Blender cask.
+  home.activation.installBlenderMcp = lib.mkIf isDarwin (lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run ${uv} tool install --force "git+https://projects.blender.org/lab/blender_mcp@2cea8d566dde07fbac28a61d698909d69724e853#subdirectory=mcp"
+    export PATH=/opt/homebrew/bin:$PATH
+    if command -v claude >/dev/null && ! claude mcp get blender >/dev/null 2>&1; then
+      run claude mcp add blender -s user -- "$HOME/.local/bin/blender-mcp"
+    fi
+  '');
+
   # Install Ponytail and Unslop skills globally for all supported harnesses via skills.sh
   # shortcut: network install on every switch, when to upgrade: make it idempotent or run once
   home.activation.installAgentSkills = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
