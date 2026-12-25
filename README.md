@@ -243,6 +243,24 @@ scripted, so this part isn't automatic):
 6. From here, quota errors on Codex should auto-fall-back to Claude Opus/Grok on their own. Use
    `Ctrl+P` to switch by hand any time, including to Opus for planning.
 
+## Blender MCP
+
+On the Mac, `./rebuild.sh` installs the official [Blender MCP server](https://www.blender.org/lab/mcp-server/)
+with `uv` and registers it with Claude Code as `blender`. It needs Blender 5.1 or later.
+
+**One-time manual setup:**
+
+1. In Blender, open Preferences → Get Extensions → Repositories and add the Blender Lab repository,
+   `https://lab.blender.org/`.
+2. Find the MCP add-on, install and enable it, then start the server from the add-on's preferences (or turn
+   on auto-start there). It listens on port 9876.
+3. Run `claude mcp list` to check the connection.
+
+The server lets an agent run Python inside Blender with your user's access. Save your work first, and
+only use it with prompts and files you trust.
+
+To upgrade, change the commit in `home.nix` after reading what changed.
+
 ## Notes
 
 The first time you launch `nvim`, it bootstraps [lazy.nvim](https://github.com/folke/lazy.nvim) by
