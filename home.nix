@@ -122,6 +122,8 @@ in
       if /usr/bin/curl -fsSL -o "$zip" https://projects.blender.org/lab/blender_mcp/releases/download/v1.0.3/mcp-1.0.3.zip \
         && [ "$(/usr/bin/shasum -a 256 "$zip" | cut -d' ' -f1)" = a7a9da816192502e5a0a202a396444e266b47d8fc4f74ad4698048bd43040707 ]; then
         run "$blender" -b --command extension install-file -r user_default -e "$zip"
+        # -e enables it only for that background run; save the preference so it stays on.
+        run "$blender" -b --python-expr 'import addon_utils, bpy; addon_utils.enable("bl_ext.user_default.mcp", default_set=True, persistent=True); bpy.ops.wm.save_userpref()'
       else
         echo "Blender MCP add-on: download or sha256 check failed, not installing" >&2
       fi
