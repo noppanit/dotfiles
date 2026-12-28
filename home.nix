@@ -131,12 +131,13 @@ in
     fi
   '');
 
-  # Install Ponytail and Unslop skills globally for all supported harnesses via skills.sh
+  # Install Ponytail, Unslop and Impeccable skills globally for all supported harnesses via skills.sh
   # shortcut: network install on every switch, when to upgrade: make it idempotent or run once
   home.activation.installAgentSkills = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     ${lib.optionalString (!isDarwin) ''export PATH=${lib.makeBinPath [ pkgs.nodejs pkgs.git ]}:$PATH''}
     run npx skills add DietrichGebert/ponytail -a claude-code codex cursor windsurf pi -g -y
     run npx skills add heydamir/unslop -a claude-code codex cursor windsurf pi -g -y
+    run npx skills add pbakaus/impeccable -a claude-code codex cursor windsurf pi -g -y
   '';
 
   # Register RTK's output-compression hook in each harness. Claude uses --hook-only so rtk
