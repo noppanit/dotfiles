@@ -1,0 +1,10 @@
+# Git settings for Windows itself. windows/git.ps1 saves this next to a copy of home/.gitconfig.
+[include]
+	path = gitconfig-shared
+# What the shared file sets for macOS and Linux, corrected for Windows.
+[core]
+	editor = vim # the one that comes with Git for Windows
+	ignorecase = true
+	# Keep LF line endings, so scripts edited here still run in Ubuntu.
+	autocrlf = input
+	longpaths = true

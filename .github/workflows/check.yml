@@ -52,3 +52,41 @@ jobs:
       # Really built, not just evaluated: the runner is the same platform as WSL2.
       - name: Build the Ubuntu (WSL2) setup
         run: nix build .#homeConfigurations.wsl.activationPackage --no-link
+
+  windows-git:
+    runs-on: windows-latest
+    steps:
+      - name: Set up Git twice and check the result
+        shell: powershell # Windows PowerShell 5.1, as on a fresh Windows 10
+        env:
+          REPO: ${{ github.repository }}
+          REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git config --global user.signingkey keep-me
+          $script = Join-Path $env:RUNNER_TEMP 'git.ps1'
+          Invoke-WebRequest -UseBasicParsing "https://raw.githubusercontent.com/$env:REPO/$env:REF/windows/git.ps1" -OutFile $script
+          1..2 | ForEach-Object { & $script -Ref $env:REF }
+
+          function Assert($name, $actual, $expected) {
+            if ("$actual" -ne $expected) { throw "${name}: expected '$expected', got '$actual'" }
+          }
+          Assert 'existing setting' (git config user.signingkey) 'keep-me'
+          Assert 'shared alias' (git config alias.st) 'status -sb'
+          Assert 'editor' (git config core.editor) 'vim'
+          Assert 'autocrlf' (git config core.autocrlf) 'input'
+          Assert 'ignorecase' (git config core.ignorecase) 'true'
+          Assert 'longpaths' (git config core.longpaths) 'true'
+          Assert 'number of includes' @(git config --global --get-all include.path).Count '1'
+          git -c 'alias.editor-check=!vim --version' editor-check | Select-Object -First 1
+          if ($LASTEXITCODE -ne 0) { throw 'git cannot start vim' }
+          git lfs version
+          if ($LASTEXITCODE -ne 0) { throw 'git-lfs is missing' }
+
+      # The runner already has both, so the step above skips installing them.
+      - name: Check the winget package names
+        shell: powershell
+        run: |
+          foreach ($id in 'Git.Git', 'GitHub.cli') {
+            winget.exe show --id $id --exact --source winget --accept-source-agreements
+            if ($LASTEXITCODE -ne 0) { throw "winget does not know $id" }
+          }

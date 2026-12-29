@@ -1,4 +1,4 @@
-# Gets Windows 10 ready for these dotfiles: Ubuntu on WSL2, and WezTerm opening into it.
+# Gets Windows 10 ready for these dotfiles: Git, Ubuntu on WSL2, and WezTerm opening into it.
 # Run in a normal PowerShell window, NOT as Administrator: winget refuses to install per-user
 # apps such as Claude Code from an elevated one. Windows asks for permission when a step needs it.
 # Safe to run again, e.g. after the reboot.
@@ -15,6 +15,15 @@ if ($me.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
 
 if ([Environment]::OSVersion.Version.Build -lt 19041) {
     throw 'WSL2 needs Windows 10 version 2004 (build 19041) or later. Run Windows Update first.'
+}
+
+# Before Ubuntu, so Git works on Windows from the first run, without waiting for the reboot.
+$gitSetup = Join-Path $env:TEMP 'dotfiles-git.ps1'
+try {
+    Invoke-WebRequest -UseBasicParsing "$raw/windows/git.ps1" -OutFile $gitSetup
+    & $gitSetup -Ref $Ref
+} catch {
+    Write-Warning "Could not set up Git on Windows: $_"
 }
 
 # Older wsl.exe builds print UTF-16 and ignore WSL_UTF8, so strip the null characters.
