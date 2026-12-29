@@ -73,8 +73,9 @@ and virtualization enabled in the BIOS.
    powershell -ExecutionPolicy Bypass -File $env:TEMP\setup.ps1
    ```
 
-   The first run installs Ubuntu. Reboot, create your Ubuntu user, and run the second line again. That run
-   installs Hack Nerd Font, WezTerm (opening into Ubuntu), a native Claude Code and a "Keep Ubuntu awake" desktop icon.
+   The first run sets up Git on Windows and installs Ubuntu. Reboot, create your Ubuntu user, and run the
+   second line again. That run installs Hack Nerd Font, WezTerm (opening into Ubuntu), a native Claude Code
+   and a "Keep Ubuntu awake" desktop icon.
 
 2. In WezTerm:
 
@@ -94,7 +95,29 @@ and virtualization enabled in the BIOS.
    If it asks you to restart WSL to turn on systemd, run `wsl --shutdown` in PowerShell and run it again.
    It ends by asking you to sign in to Tailscale.
 
-After that `./rebuild.sh`, the shell aliases, `claude`, `codex`, `pi` and `herdr` work as on the Mac, plus
+### Git on Windows itself
+
+`setup.ps1` also installs Git and the GitHub CLI on Windows, for use from PowerShell. Sign in once, in a
+new PowerShell window:
+
+```powershell
+gh auth login
+```
+
+For Git alone, without Ubuntu, or to pick up changed settings later:
+
+```powershell
+iwr -UseBasicParsing https://raw.githubusercontent.com/noppanit/dotfiles/main/windows/git.ps1 -OutFile $env:TEMP\git.ps1
+powershell -ExecutionPolicy Bypass -File $env:TEMP\git.ps1
+```
+
+Your Windows `.gitconfig` stays yours: it only gains an include of `home/.gitconfig` plus the few Windows
+differences in `windows/gitconfig` (editor, line endings, long paths, file name case). Ubuntu has its own
+Git and its own GitHub sign-in.
+
+### Using it
+
+In Ubuntu, `./rebuild.sh`, the shell aliases, `claude`, `codex`, `pi` and `herdr` work as on the Mac, plus
 `pbcopy`, `pbpaste` and `open`. In WezTerm, Alt takes the place of Cmd (copy, paste, new tab, close tab,
 new window).
 
